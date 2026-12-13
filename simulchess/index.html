@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Language models playing simultaneous chess · Samer Rahman</title>
+    <meta name="description" content="What happens when Gemini 4 Hydrogen, Claude Opus 5.5 and GPT-6.2 Sol play SimulChess, a simultaneous-move chess game.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0c1c13; --ink: #ece8d6; --ink-2: #cdd3bf; --muted: #a9b79a; --accent: #b8e05c;
+            --rule: rgba(184, 224, 92, 0.16); --grid: rgba(236, 232, 214, 0.08); --axis: rgba(236, 232, 214, 0.28);
+            --hyd: #d95926; --sol: #199e70; --opus: #9085e9; --win: #3987e5; --draw: #7c8270; --loss: #e66767;
+            --serif: "Fraunces", Georgia, serif;
+            --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        html { background: var(--bg); }
+        body {
+            margin: 0; color: var(--ink); font-family: var(--serif); font-size: 1.12rem; line-height: 1.75;
+            background: radial-gradient(1100px 700px at 85% -10%, rgba(150, 205, 90, 0.12), transparent 60%), linear-gradient(180deg, #11291b 0%, #0b1a11 100%);
+            background-attachment: fixed;
+        }
+        article { max-width: 700px; margin: 0 auto; padding-block: 40px 100px;
+            padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .back { font-family: var(--sans); font-size: 0.85rem; }
+        header { margin: 56px 0 40px; }
+        h1 { font-weight: 600; font-size: clamp(2.1rem, 5.5vw, 3.1rem); line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.015em; text-wrap: balance; }
+        .byline { color: var(--muted); font-style: italic; margin: 0; }
+        h2 { font-weight: 600; font-size: 1.6rem; line-height: 1.25; margin: 2.6em 0 0.6em; text-wrap: balance; }
+        p { margin: 0 0 1.15em; }
+        figure { margin: 1.8em 0 2em; }
+        figcaption { font-family: var(--sans); font-size: 0.86rem; line-height: 1.5; color: var(--muted); margin-top: 10px; }
+        .legend { font-family: var(--sans); display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; color: var(--ink-2); margin-bottom: 8px; }
+        .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+        .legend i.line { height: 2px; width: 16px; border-radius: 1px; vertical-align: 4px; }
+        svg { display: block; width: 100%; height: auto; overflow: visible; }
+        svg text { font-family: var(--sans); fill: var(--ink-2); font-size: 15px; }
+        svg .val { fill: var(--ink); font-variant-numeric: tabular-nums; }
+        svg .muted { fill: var(--muted); }
+        blockquote { margin: 1.4em 0; padding: 0 0 0 18px; border-left: 3px solid var(--rule); color: var(--ink-2); font-style: italic; }
+        blockquote p { margin: 0 0 4px; }
+        blockquote cite { display: block; font-style: normal; font-family: var(--sans); font-size: 0.86rem; color: var(--muted); }
+        .tip { position: fixed; pointer-events: none; z-index: 20; background: #132a1c; color: var(--ink); border: 1px solid var(--rule);
+            box-shadow: 0 4px 16px rgba(0,0,0,.35); border-radius: 8px; padding: 8px 10px; font-family: var(--sans); font-size: 0.82rem; max-width: 280px; line-height: 1.4; }
+        .tablewrap { overflow-x: auto; margin: 1.2em 0 1.6em; }
+        table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+        th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+        th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+        td.num, th.num { text-align: right; padding-right: 0; padding-left: 10px; }
+        .pill { font-weight: 600; }
+        .pill.win { color: var(--win); } .pill.loss { color: var(--loss); } .pill.draw { color: var(--muted); }
+        ul { padding-left: 22px; margin: 0 0 1.15em; } li { margin-bottom: 8px; }
+        code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+        hr { border: 0; border-top: 1px solid var(--rule); margin: 3em 0 1.4em; }
+        .small { font-size: 1rem; color: var(--ink-2); }
+        em { color: var(--ink); }
+        strong { font-weight: 600; color: var(--ink); }
+    </style>
+</head>
+<body>
+<article>
+  <a class="back" href="../#writing">← Samer Rahman</a>
+  <header>
+    <h1>What happens when language models play simultaneous chess</h1>
+    <p class="byline">Samer Rahman · December 2026</p>
+  </header>
+
+  <p><a href="https://simulchess.online">SimulChess</a> is a game I made: chess where both players move at the same time. If two pieces land on the same square, both are destroyed, and a capture only works if you correctly guess where the enemy piece will be after it moves. That makes every turn a small guessing game, and it rewards predicting your opponent as much as calculating.</p>
+  <p>I wanted to see how language models handle it, so I had three of them play: Gemini 4 Hydrogen, Claude Opus 5.5 at medium and high effort, and GPT-6.2 Sol at its highest reasoning setting. Every game so far was against Hydrogen, which makes it the common yardstick.</p>
+  <p>The short version: Sol came out on top, then Hydrogen, then Opus, with Opus improving a lot on high effort. The models that did well weren't the ones that calculated more carefully on each turn. They were the ones that planned a turn ahead and predicted what their opponent would actually do. And a surprising number of games that should have been won ended in draws by repetition.</p>
+
+  <h2>The results</h2>
+  <p>Over 11 games, Opus on medium effort lost all four to Hydrogen, Opus on high effort went 1–1–2, and Sol went 2–1–0.</p>
+  <figure>
+    <div class="legend"><span><i style="background:var(--win)"></i>Hydrogen win</span><span><i style="background:var(--draw)"></i>Draw</span><span><i style="background:var(--loss)"></i>Opponent win</span></div>
+    <svg id="c-ladder" role="img" aria-label="Hydrogen wins, draws and losses against three opponents"></svg>
+    <figcaption>Each row is one opponent's games against Hydrogen; each block is one game. The percentage is Hydrogen's score, counting draws as half. Both draws were by threefold repetition, with Hydrogen well ahead on material (see below).</figcaption>
+  </figure>
+  <p>That puts the order at Sol, then Hydrogen, then Opus on high effort, then Opus on medium. It roughly matches how these models rank at regular chess.</p>
+  <figure>
+    <svg id="c-maxim" role="img" aria-label="Regular chess Elo ratings with error bars for twelve models from Maxim Saplin's leaderboard"></svg>
+    <figcaption>Regular-chess Elo on Maxim Saplin's LLM chess leaderboard, which anchors ratings to the Komodo Dragon engine. Bars show its 95% range. Bold rows are models I've run in SimulChess; Gemini 3.8 Flash and Claude Haiku 5.5 only played a short smoke test against each other. The text after each name is the reasoning level the rating was measured at.</figcaption>
+  </figure>
+  <p>Sol at xhigh is the second-strongest regular-chess player on that board. Hydrogen and Opus are close to each other, with overlapping ranges, which fits Opus only becoming competitive once it was given high effort. Regular-chess strength isn't the whole story, though: simultaneous moves reward a different skill, which the rest of this post is about.</p>
+
+  <h2>Grading the moves</h2>
+  <p>Results from a handful of games are noisy, so I also graded every move. There's no chess engine for this variant, so the grader uses the game's own rules.</p>
+  <p>The grade is called <em>regret</em>: how many pawns of material a move gives up, on average, compared with the best move available that turn. Material is counted the usual way (pawn 1, knight or bishop 3, rook 5, queen 9), and losing the king counts as 100.</p>
+  <p>Because both players move at once, there is no single best reply to measure against. So the grader plays out every one of your moves against every one of your opponent's, and models the opponent as a strong player who mixes between their good options, rather than one who always knows what you'll do. Your move's score is the material you can expect against that opponent. Regret is the gap between that and the best move's score.</p>
+  <p>An example: say the best move that turn comes out even, and the move you played loses a knight about one time in three against a sensible opponent. That move's regret is about 1 pawn. A move that leaves your king capturable 5% of the time costs about 5 pawns, because the king counts as 100. Moves under a quarter pawn of regret count as <em>best</em>, under 1 as <em>good</em>, under 2 an <em>inaccuracy</em>, under 5 a <em>mistake</em>, and anything more a <em>blunder</em>.</p>
+  <p>The grader can look one turn ahead or two. Graded one turn ahead, the strong models look almost identical. Graded two turns ahead, which lets the grader see one move setting up the next, they separate, and the order matches the results: Sol, then Hydrogen, then Opus.</p>
+  <figure>
+    <div class="legend"><span><i style="background:transparent;border:2px solid var(--muted);border-radius:50%;width:8px;height:8px"></i>One turn ahead</span><span><i style="background:var(--muted);border-radius:50%"></i>Two turns ahead</span></div>
+    <svg id="c-grade" role="img" aria-label="Average regret per move for four models at one-turn and two-turn grading depth"></svg>
+    <figcaption>Average regret per move across all graded games, capped at 10 pawns per move so one lost king doesn't swamp the average. Lower is better.</figcaption>
+  </figure>
+  <p>The head-to-head between Sol and Hydrogen shows it most sharply. One turn ahead, Hydrogen actually grades better: 0.20 pawns of regret and one mistake, against Sol's 0.37. Two turns ahead, Hydrogen becomes 0.65 pawns and eight mistakes, while Sol only goes to 0.53. Hydrogen's moves were safe in the moment and left openings for the next turn. Opus graded about the same at medium and high effort, even though high effort did much better in the games, so some of what helped it isn't captured by material two turns out.</p>
+
+  <h2>Planning one turn ahead</h2>
+  <p>The clearest example is the third Sol–Hydrogen game. From turn 7 to turn 15, Hydrogen lost a piece five times and Sol lost nothing.</p>
+  <figure>
+    <div class="legend"><span><i class="line" style="background:var(--hyd)"></i>Hydrogen (White)</span><span><i class="line" style="background:var(--sol)"></i>Sol (Black)</span></div>
+    <svg id="c-g3" role="img" aria-label="Material on the board for each side over 22 turns of game 3"></svg>
+    <figcaption>Material on the board in game 3. Hover for each turn's grades.</figcaption>
+  </figure>
+  <p>Every time, Sol did the same thing: threaten Hydrogen's king, expect it to step away, and take a different piece on that same turn. Its reasoning says so directly.</p>
+  <blockquote><p>“If White moves the king to safety, my rook takes the undefended knight.”</p><cite>Sol, turn 7</cite></blockquote>
+  <blockquote><p>“White is likely to move its king to dodge the threat on e1. Use that turn to capture the rook on a1.”</p><cite>Sol, turn 15</cite></blockquote>
+  <p>Hydrogen's reasoning on those turns is about survival: “the King must move,” “moving the King is essential to avoid immediate defeat.” It was right each time, which is why the one-turn grader rates those moves as best. The damage had already been done a turn earlier, when Sol set up the double threat.</p>
+
+  <h2>Predicting the opponent, not just listing options</h2>
+  <p>Both of Sol's wins ended with the same trick: leave a queen next to the enemy king as bait, and guard it, so capturing the queen is answered by a strike on the king. What's interesting is that Hydrogen saw it coming. Here it is on the last turn of the second game:</p>
+  <blockquote><p>“Capturing the Queen with e3f4 survives every White attack except the specific defend move Qf1~f4.”</p><cite>Hydrogen, game 2, turn 55</cite></blockquote>
+  <p>Sol played exactly that move. The two models reason differently. Hydrogen tends to list every reply its opponent has and treat them as about equally likely. Sol predicts the specific move its opponent will pick, and sometimes reads habits from earlier turns (“Black's king has moved from f1 to f2 to f3. I'll send the queen to f4 to catch it.”). Over their three games Hydrogen fell into five of these guard traps and sprang three; Sol fell into three and sprang five.</p>
+
+  <h2>Why games end in repetition</h2>
+  <p>A game is drawn when the same position appears three times. Both draws in these games ended this way, and in both the side that drew was far behind: down 6 to 21 in material (Sol) and 26 to 40 (Opus on high effort). Repetition also ended several games in earlier test runs between smaller models. Reading the reasoning on the repeating turns, two loops keep coming up.</p>
+  <p><strong>The free swap.</strong> When two pieces move toward each other's squares on the same turn, they pass through and simply swap places, and nothing is captured. That makes “attack the piece next to you” a risk-free try: if it stays, you win it; if it attacks you back, you just trade squares. Both sides keep trying it, and the position flips back and forth. In the Sol game, Hydrogen's rook and Sol's king swapped between d5 and d6 several turns running:</p>
+  <blockquote><p>“Captures Black's King if Black chooses a non-King move, while safely swapping squares if Black plays Kxd6.”</p><cite>Hydrogen, turn 19</cite></blockquote>
+  <blockquote><p>“I capture the rook if it stays on d6. If White plays Rxd5, my king and the rook swap squares safely.”</p><cite>Sol, same turn</cite></blockquote>
+  <p><strong>Capturing where the piece used to be.</strong> In the Opus game, Opus's knight kept attacking Hydrogen's queen and the queen kept stepping away, so each side captured onto the square the other had just left. Each move made sense on its own (“moving the Queen to b7 safely dodges Nxd7”), and the same two positions alternated until the third repeat.</p>
+  <p>The losing side can use this on purpose, and Sol did. Down 6 to 21, it started counting:</p>
+  <blockquote><p>“If it plays Rxd5 again, we swap safely and keep the threefold repetition draw in reach.”</p><cite>Sol, turn 21</cite></blockquote>
+  <blockquote><p>“If White plays Rxd6, the resulting position occurs for the third time, securing a draw.”</p><cite>Sol, turn 22</cite></blockquote>
+  <p>Hydrogen, the side that was winning, noticed the loop on turn 21 and stepped out of it (“avoids repeating the d5/d6 swap”), then went straight back in on turn 22 and completed the third repetition. The models are told the repetition rule but not how many times a position has already occurred. Sol kept count from the move history; Hydrogen didn't. Showing the count in the prompt would make this a fairer test of whether a model can avoid the draw on purpose.</p>
+
+  <h2>Cost</h2>
+  <p>Hydrogen and Sol cost about the same per game. Sol uses fewer tokens per move but takes twice as long to answer. Opus thinks far less per move and still costs the most, because its tokens are priced higher.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Model</th><th class="num">Tokens per move</th><th class="num">Seconds per move</th><th class="num">Cost per game</th></tr></thead>
+    <tbody>
+      <tr><td>Gemini 4 Hydrogen</td><td class="num">4,130</td><td class="num">17</td><td class="num">$1.09</td></tr>
+      <tr><td>GPT-6.2 Sol, xhigh</td><td class="num">3,110</td><td class="num">35</td><td class="num">$1.11</td></tr>
+      <tr><td>Claude Opus 5.5, high</td><td class="num">1,060</td><td class="num">10–15</td><td class="num">$1.70</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Tokens include thinking. List prices per million tokens in/out: Hydrogen $1.50/$7.50, Sol $2/$10, Opus $4/$20.</p>
+
+  <h2>Caveats</h2>
+  <ul class="small">
+    <li>The samples are small: four games against each Opus setting and three against Sol. Read the results as a direction, not a precise rating.</li>
+    <li>The grader only sees material and king captures, two turns deep. Longer plans can still look like mistakes; Sol's queen move two turns before its game-2 trap grades as a blunder.</li>
+    <li>One Opus game was stopped by a 100-turn cap and resumed from the same position until it finished.</li>
+    <li>Both models had room for 16,000 or more output tokens per move and five to ten minutes per move. Neither made an illegal move.</li>
+  </ul>
+
+  <h2>All games</h2>
+  <div class="tablewrap"><table id="t-games"><thead><tr><th>White</th><th>Black</th><th>Board</th><th>Result</th><th>Ending</th><th class="num">Turns</th></tr></thead><tbody></tbody></table></div>
+  <hr>
+  <p class="small">The harness, move grader and raw results are on <a href="https://github.com/samerrahman/simulchess-agents">GitHub</a>. You can play SimulChess yourself at <a href="https://simulchess.online">simulchess.online</a>.</p>
+</article>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const DATA = {"games":[{"opp":"Opus 5.5 \u00b7 medium","board":"8x8","color":"Black","res":"win","reason":"king capture","turns":43,"cont":false},{"opp":"Opus 5.5 \u00b7 medium","board":"8x8","color":"White","res":"win","reason":"king capture","turns":11,"cont":false},{"opp":"Opus 5.5 \u00b7 medium","board":"6x6","color":"Black","res":"win","reason":"king capture","turns":36,"cont":false},{"opp":"Opus 5.5 \u00b7 medium","board":"6x6","color":"White","res":"win","reason":"king capture","turns":59,"cont":false},{"opp":"Opus 5.5 \u00b7 high","board":"6x6","color":"Black","res":"loss","reason":"king capture","turns":78,"cont":false},{"opp":"Opus 5.5 \u00b7 high","board":"6x6","color":"White","res":"win","reason":"king capture","turns":20,"cont":false},{"opp":"Opus 5.5 \u00b7 high","board":"8x8","color":"Black","res":"win","reason":"king capture","turns":111,"cont":true},{"opp":"Opus 5.5 \u00b7 high","board":"8x8","color":"White","res":"draw","reason":"threefold repetition","turns":28,"cont":false},{"opp":"GPT-6.2 Sol \u00b7 xhigh","board":"6x6","color":"White","res":"draw","reason":"threefold repetition","turns":22,"cont":false},{"opp":"GPT-6.2 Sol \u00b7 xhigh","board":"6x6","color":"Black","res":"loss","reason":"king capture","turns":55,"cont":false},{"opp":"GPT-6.2 Sol \u00b7 xhigh","board":"6x6","color":"White","res":"loss","reason":"king capture","turns":22,"cont":false}],"g3":[[25,25],[24,24],[24,24],[23,23],[23,23],[22,20],[19,20],[19,20],[16,20],[16,20],[15,20],[10,20],[10,20],[7,20],[2,20],[2,20],[2,20],[2,28],[2,28],[2,28],[2,28],[2,19]],"g3regret":[[0.04,0],[0,0],[1.21,0.22],[0,0.97],[0,0],[0.72,0.0],[0.81,0],[0,0],[0.67,0],[0,0.32],[0.64,0],[0.06,0],[0.48,0],[0,0],[0.04,0],[0.38,0.39],[0.01,0.04],[0.02,0],[0,0.82],[0,0],[0,0],[0.79,0]],"allg":{"d1":{"Opus 5.5 (medium)":{"regret":0.45,"good":85.1,"n":235,"bad":23},"Gemini 4 Hydrogen":{"regret":0.38,"good":89.3,"n":485,"bad":24},"Opus 5.5 (high)":{"regret":0.46,"good":86.5,"n":237,"bad":14},"GPT-6.2 Sol (xhigh)":{"regret":0.37,"good":88.9,"n":99,"bad":1}},"d2":{"Opus 5.5 (medium)":{"regret":0.95,"good":69.4,"n":235,"bad":41},"Gemini 4 Hydrogen":{"regret":0.66,"good":78.6,"n":485,"bad":38},"Opus 5.5 (high)":{"regret":0.97,"good":73.8,"n":237,"bad":30},"GPT-6.2 Sol (xhigh)":{"regret":0.53,"good":89.9,"n":99,"bad":4}}},"h2h":{"d1":{"Gemini 4 Hydrogen":{"regret":0.2,"good":97.0,"n":99,"bad":1},"GPT-6.2 Sol (xhigh)":{"regret":0.37,"good":88.9,"n":99,"bad":1}},"d2":{"Gemini 4 Hydrogen":{"regret":0.65,"good":79.8,"n":99,"bad":8},"GPT-6.2 Sol (xhigh)":{"regret":0.53,"good":89.9,"n":99,"bad":4}}}};
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs = {}) { const t = el('text', { x, y, ...attrs }, parent); t.textContent = s; return t; }
+const tip = document.getElementById('tip');
+function showTip(html, ev) { tip.innerHTML = html; tip.hidden = false; moveTip(ev); }
+function moveTip(ev) { const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - pad; if (y + h > innerHeight - 8) y = ev.clientY - h - pad; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function hideTip() { tip.hidden = true; }
+function hover(node, html) { node.addEventListener('pointerenter', (e) => showTip(html, e)); node.addEventListener('pointermove', moveTip); node.addEventListener('pointerleave', hideTip); }
+const RES = { win: 'Hydrogen win', draw: 'Draw', loss: 'Opponent win' };
+
+function drawLadder() {
+  const opps = [
+    { key: 'Opus 5.5 · medium', label: 'Claude Opus 5.5', sub: 'medium effort', elo: '—', dot: 'var(--opus)' },
+    { key: 'Opus 5.5 · high', label: 'Claude Opus 5.5', sub: 'high effort', elo: '1575', dot: 'var(--opus)' },
+    { key: 'GPT-6.2 Sol · xhigh', label: 'GPT-6.2 Sol', sub: 'xhigh reasoning', elo: '1946', dot: 'var(--sol)' },
+  ].map((o) => { const g = DATA.games.filter((x) => x.opp === o.key); const c = { win: 0, draw: 0, loss: 0 }; g.forEach((x) => c[x.res]++); return { ...o, c, n: g.length }; });
+  const svg = document.getElementById('c-ladder'); const W = 820, rowH = 56, top = 26, left = 176, barW = 420, right = 820;
+  const H = top + opps.length * rowH; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const unit = barW / 4; const xScore = W - 4;
+  txt(svg, 0, 14, 'Opponent of Gemini 4 Hydrogen', { class: 'muted', 'font-size': 11.5 }); txt(svg, left, 14, 'games', { class: 'muted', 'font-size': 11.5 });
+  txt(svg, xScore, 14, 'Hydrogen score', { class: 'muted', 'font-size': 11.5, 'text-anchor': 'end' });
+  opps.forEach((o, i) => { const y = top + i * rowH + 6, h = 28;
+    el('circle', { cx: 5, cy: y + 9, r: 5, fill: o.dot }, svg);
+    txt(svg, 16, y + 13, o.label, { class: 'val', 'font-weight': 600 }); txt(svg, 16, y + 30, o.sub, { class: 'muted', 'font-size': 12 });
+    let x = left;
+    for (const k of ['win', 'draw', 'loss']) { for (let j = 0; j < o.c[k]; j++) {
+      const r = el('rect', { x: x + 1, y, width: unit - 3, height: h, rx: 4, fill: `var(--${k})` }, svg);
+      hover(r, `<b>${o.label}</b> · ${o.sub}<br>${RES[k]}`); x += unit; } }
+    const score = Math.round((o.c.win + o.c.draw / 2) / o.n * 100);
+    txt(svg, xScore, y + 19, `${score}%`, { class: 'val', 'font-weight': 650, 'font-size': 16, 'text-anchor': 'end' });
+    txt(svg, xScore - 60, y + 19, `${o.c.win}–${o.c.draw}–${o.c.loss}`, { class: 'muted', 'text-anchor': 'end' });
+  });
+}
+
+function drawGrade() {
+  const rows = [
+    { key: 'GPT-6.2 Sol (xhigh)', label: 'GPT-6.2 Sol', sub: 'xhigh', c: 'var(--sol)' },
+    { key: 'Gemini 4 Hydrogen', label: 'Gemini 4 Hydrogen', sub: '', c: 'var(--hyd)' },
+    { key: 'Opus 5.5 (medium)', label: 'Claude Opus 5.5', sub: 'medium', c: 'var(--opus)' },
+    { key: 'Opus 5.5 (high)', label: 'Claude Opus 5.5', sub: 'high', c: 'var(--opus)' },
+  ];
+  const svg = document.getElementById('c-grade'); const W = 820, rowH = 46, top = 8, left = 196, right = 120, H = top + rows.length * rowH + 30;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const max = 1.2; const sx = (v) => left + (v / max) * (W - left - right);
+  for (let t = 0; t <= max + 1e-9; t += 0.2) { el('line', { x1: sx(t), x2: sx(t), y1: top, y2: H - 24, stroke: 'var(--grid)' }, svg); txt(svg, sx(t), H - 8, t.toFixed(1), { 'text-anchor': 'middle', class: 'muted' }); }
+  txt(svg, W - right + 8, H - 8, 'pawns lost per move', { class: 'muted', 'font-size': 11.5 });
+  rows.forEach((r, i) => { const y = top + i * rowH + rowH / 2; const a = DATA.allg.d1[r.key], b = DATA.allg.d2[r.key];
+    txt(svg, 0, y - 2, r.label, { class: 'val', 'font-weight': 600 }); txt(svg, 0, y + 14, `${r.sub ? r.sub + ' · ' : ''}${b.n} moves`, { class: 'muted', 'font-size': 12 });
+    el('line', { x1: sx(a.regret), x2: sx(b.regret), y1: y, y2: y, stroke: r.c, 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.55 }, svg);
+    const p1 = el('circle', { cx: sx(a.regret), cy: y, r: 7, fill: 'var(--bg)', stroke: r.c, 'stroke-width': 2.5 }, svg);
+    const p2 = el('circle', { cx: sx(b.regret), cy: y, r: 7.5, fill: r.c, stroke: 'var(--bg)', 'stroke-width': 2 }, svg);
+    hover(p1, `<b>${r.label} ${r.sub}</b> · one turn ahead<br>${a.regret.toFixed(2)} pawns/move · ${a.good}% best or good · ${a.bad} mistakes or blunders`);
+    hover(p2, `<b>${r.label} ${r.sub}</b> · two turns ahead<br>${b.regret.toFixed(2)} pawns/move · ${b.good}% best or good · ${b.bad} mistakes or blunders`);
+    txt(svg, sx(b.regret) + 14, y + 4, `${a.regret.toFixed(2)} → ${b.regret.toFixed(2)}`, { class: 'val', 'font-size': 12.5 }); });
+}
+
+function drawG3() {
+  const series = DATA.g3, reg = DATA.g3regret; const n = series.length;
+  const svg = document.getElementById('c-g3'); const W = 820, H = 270, top = 22, bottom = 32, left = 34, right = 14;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const maxV = 30;
+  const sx = (t) => left + ((t - 1) / (n - 1)) * (W - left - right); const sy = (v) => H - bottom - (v / maxV) * (H - top - bottom);
+  [0, 10, 20, 30].forEach((t) => { el('line', { x1: left, x2: W - right, y1: sy(t), y2: sy(t), stroke: t === 0 ? 'var(--axis)' : 'var(--grid)' }, svg); txt(svg, left - 6, sy(t) + 4, t, { 'text-anchor': 'end', class: 'muted' }); });
+  [1, 5, 10, 15, 20, 22].forEach((t) => txt(svg, sx(t), H - 12, t, { 'text-anchor': 'middle', class: 'muted' }));
+  txt(svg, W - right, H - 12, 'turn', { 'text-anchor': 'end', class: 'muted', dx: -22 });
+  txt(svg, left, 12, 'material (pawn = 1, queen = 9)', { class: 'muted', 'font-size': 11.5 });
+  [[7, 'knight'], [12, 'rook'], [15, 'rook']].forEach(([t, l]) => { el('line', { x1: sx(t), x2: sx(t), y1: top + 4, y2: H - bottom, stroke: 'var(--muted)', 'stroke-dasharray': '2 4' }, svg); txt(svg, sx(t) + 4, top + 14, `−${l}`, { class: 'muted', 'font-size': 11 }); });
+  [[18, 'Sol promotes'], [22, 'king trap']].forEach(([t, l]) => { el('line', { x1: sx(t), x2: sx(t), y1: top + 4, y2: H - bottom, stroke: 'var(--muted)', 'stroke-dasharray': '2 4' }, svg); txt(svg, sx(t) - 4, top + 14, l, { class: 'muted', 'font-size': 11, 'text-anchor': 'end' }); });
+  const cols = ['var(--hyd)', 'var(--sol)'];
+  [0, 1].forEach((s) => { const d = series.map((p, i) => `${i ? 'L' : 'M'}${sx(i + 1).toFixed(1)},${sy(p[s]).toFixed(1)}`).join(' ');
+    el('path', { d, fill: 'none', stroke: cols[s], 'stroke-width': 2.25, 'stroke-linejoin': 'round' }, svg);
+    el('circle', { cx: sx(n), cy: sy(series[n - 1][s]), r: 4, fill: cols[s], stroke: 'var(--bg)', 'stroke-width': 2 }, svg); });
+  txt(svg, sx(n) - 8, sy(series[n - 1][0]) - 8, 'Hydrogen 2', { class: 'val', 'font-size': 12, 'text-anchor': 'end' });
+  txt(svg, sx(n) - 8, sy(series[n - 1][1]) - 8, 'Sol 19', { class: 'val', 'font-size': 12, 'text-anchor': 'end' });
+  const cross = el('line', { y1: top, y2: H - bottom, stroke: 'var(--axis)', visibility: 'hidden' }, svg);
+  const dots = cols.map((c) => el('circle', { r: 4, fill: c, stroke: 'var(--bg)', 'stroke-width': 2, visibility: 'hidden' }, svg));
+  const hit = el('rect', { x: left, y: top, width: W - left - right, height: H - top - bottom, fill: 'transparent' }, svg);
+  hit.addEventListener('pointermove', (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const t = Math.min(n, Math.max(1, Math.round(1 + ((p.x - left) / (W - left - right)) * (n - 1)))); const v = series[t - 1], r = reg[t - 1];
+    cross.setAttribute('x1', sx(t)); cross.setAttribute('x2', sx(t)); cross.setAttribute('visibility', 'visible');
+    dots.forEach((d, s) => { d.setAttribute('cx', sx(t)); d.setAttribute('cy', sy(v[s])); d.setAttribute('visibility', 'visible'); });
+    showTip(`<b>Turn ${t}</b><br>Material: Hydrogen ${v[0]} · Sol ${v[1]}<br>Two-turn regret: Hydrogen ${r[0].toFixed(2)} · Sol ${r[1].toFixed(2)}`, e); });
+  hit.addEventListener('pointerleave', () => { hideTip(); cross.setAttribute('visibility', 'hidden'); dots.forEach((d) => d.setAttribute('visibility', 'hidden')); });
+}
+
+function drawTable() {
+  const tb = document.querySelector('#t-games tbody');
+  DATA.games.forEach((g) => { const tr = document.createElement('tr');
+    const H = 'Gemini 4 Hydrogen', O = g.opp.replace(' · ', ', ');
+    const white = g.color === 'White' ? H : O, black = g.color === 'White' ? O : H;
+    const winner = g.res === 'draw' ? 'Draw' : (g.res === 'win' ? H : O) + ' wins';
+    tr.innerHTML = `<td>${white}</td><td>${black}</td><td>${g.board}</td><td><span class="pill ${g.res === 'draw' ? 'draw' : 'win'}">${winner}</span></td><td>${g.reason}</td><td class="num">${g.turns}</td>`; tb.appendChild(tr); });
+}
+
+
+function drawMaxim() {
+  const rows = [
+    ['Gemini 4 Neon', 'high', 2045, 154, false], ['GPT-6.2 Sol', 'xhigh', 1946, 133, 'sol'], ['GPT-6.2 Astra', 'high', 1842, 165, false],
+    ['GPT-6.2 Sol', 'high', 1776, 117, false], ['GPT-6 Astra', 'high', 1614, 110, false], ['Gemini 4 Argon', 'high', 1609, 131, false],
+    ['Claude Opus 5.5', 'high', 1575, 113, 'opus'], ['Gemini 3.8 Flash', 'high', 1546, 170, 'tested'], ['GPT-5.5', 'high', 1528, 179, false],
+    ['Gemini 4 Hydrogen', 'high', 1493, 132, 'hyd'], ['Claude Sonnet 5.5', 'high', 1195, 120, false], ['Claude Haiku 5.5', 'high', 1143, 108, 'tested'],
+  ];
+  const svg = document.getElementById('c-maxim'); const W = 820, rowH = 30, top = 8, left = 250, right = 70, lo = 900, hi = 2300;
+  const H = top + rows.length * rowH + 30; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const sx = (v) => left + ((v - lo) / (hi - lo)) * (W - left - right);
+  for (let t = 1000; t <= hi; t += 200) { el('line', { x1: sx(t), x2: sx(t), y1: top, y2: H - 24, stroke: 'var(--grid)' }, svg); txt(svg, sx(t), H - 6, t, { 'text-anchor': 'middle', class: 'muted' }); }
+  const col = { sol: 'var(--sol)', opus: 'var(--opus)', hyd: 'var(--hyd)', tested: 'var(--ink-2)' };
+  rows.forEach(([name, lvl, v, e, tag], i) => { const y = top + i * rowH + rowH / 2; const tested = Boolean(tag);
+    const t = txt(svg, 0, y + 5, name, { class: tested ? 'val' : 'muted', 'font-weight': tested ? 700 : 400 });
+    const ts = el('tspan', { class: 'muted', 'font-weight': 400 }, t); ts.textContent = `  ${lvl}`;
+    const c = tested ? col[tag] : 'var(--axis)';
+    el('line', { x1: sx(v - e), x2: sx(v + e), y1: y, y2: y, stroke: c, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: tested ? 0.9 : 0.8 }, svg);
+    const d = el('circle', { cx: sx(v), cy: y, r: tested ? 6 : 4.5, fill: c, stroke: 'var(--bg)', 'stroke-width': 2 }, svg);
+    hover(d, `<b>${name}</b> (${lvl})<br>${v} ± ${e}${tested ? '<br>Played in these SimulChess runs' : ''}`);
+    txt(svg, W - 4, y + 5, v, { class: tested ? 'val' : 'muted', 'text-anchor': 'end', 'font-weight': tested ? 700 : 400 }); });
+}
+
+drawLadder(); drawMaxim(); drawGrade(); drawG3(); drawTable();
+</script>
+
+</body>
+</html>
