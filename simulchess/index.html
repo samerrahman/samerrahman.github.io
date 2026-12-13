@@ -72,7 +72,7 @@
 
   <p><a href="https://simulchess.online">SimulChess</a> is a game I made: chess where both players move at the same time. If two pieces land on the same square, both are destroyed, and a capture only works if you correctly guess where the enemy piece will be after it moves. That makes every turn a small guessing game, and it rewards predicting your opponent as much as calculating.</p>
   <p>I wanted to see how language models handle it, so I had three of them play: Gemini 4 Hydrogen, Claude Opus 5.5 at medium and high effort, and GPT-6.2 Sol at its highest reasoning setting. Every game so far was against Hydrogen, which makes it the common yardstick.</p>
-  <p>The short version: Sol came out on top, then Hydrogen, then Opus, with Opus improving a lot on high effort. The models that did well weren't the ones that calculated more carefully on each turn. They were the ones that planned a turn ahead and predicted what their opponent would actually do. And a surprising number of games that should have been won ended in draws by repetition.</p>
+  <p>The short version: Sol came out on top, then Hydrogen, then Opus, with Opus improving a lot on high effort. The models that did well weren't the ones that calculated more carefully on each turn. They were the ones that planned a turn ahead and predicted what their opponent would actually do. And a surprising number of games that should have been won ended in draws by repetition. Later I added a simple calculator that plays the game without any language model, and it beat Opus.</p>
 
   <h2>The results</h2>
   <p>Over 11 games, Opus on medium effort lost all four to Hydrogen, Opus on high effort went 1–1–2, and Sol went 2–1–0.</p>
@@ -129,6 +129,25 @@
   <blockquote><p>“If White plays Rxd6, the resulting position occurs for the third time, securing a draw.”</p><cite>Sol, turn 22</cite></blockquote>
   <p>Hydrogen, the side that was winning, noticed the loop on turn 21 and stepped out of it (“avoids repeating the d5/d6 swap”), then went straight back in on turn 22 and completed the third repetition. The models are told the repetition rule but not how many times a position has already occurred. Sol kept count from the move history; Hydrogen didn't. Showing the count in the prompt would make this a fairer test of whether a model can avoid the draw on purpose.</p>
 
+  <h2>A calculator joins in</h2>
+  <p>The move grader already works out good moves for every turn, so I turned it into a player. It has no language model. Each turn it plays out every move against every reply, looks two turns ahead, and counts material. Then it picks a move at random, weighted toward the ones that score best. The randomness matters: when both players move at once, a player that always makes the same “best” move is easy to predict and punish. It takes under a second per move.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Opponent</th><th class="num">Games</th><th class="num">Calculator's record</th><th class="num">Calculator's score</th></tr></thead>
+    <tbody>
+      <tr><td>Scripted tactical bot</td><td class="num">10</td><td class="num">4–5–1</td><td class="num">65%</td></tr>
+      <tr><td>Same calculator, one turn ahead</td><td class="num">10</td><td class="num">7–3–0</td><td class="num">85%</td></tr>
+      <tr><td>Claude Opus 5.5, high effort</td><td class="num">2</td><td class="num">2–0–0</td><td class="num">100%</td></tr>
+      <tr><td>Claude Opus 5.5, medium effort</td><td class="num">2</td><td class="num">1–1–0</td><td class="num">75%</td></tr>
+      <tr><td>Gemini 4 Hydrogen</td><td class="num">4</td><td class="num">1–1–2</td><td class="num">38%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Records are wins–draws–losses, all on the 6x6 board.</p>
+  <p>Looking one turn further ahead is clearly worth a lot: the two-turn calculator beat its one-turn version 85% of the time. More surprising, it beat Opus in three of four games and drew the fourth. Opus lost by assuming its opponent would play like a person. Down to bare kings at the end of one game, it reasoned:</p>
+  <blockquote><p>“All three escape squares are attacked by the queen on c5, but White only captures if the queen actually moves to the square I choose. It is unlikely to step next to my king, so I head for the more central b5.”</p><cite>Opus 5.5 (high effort), its last move</cite></blockquote>
+  <p>The calculator has no sense of what looks unlikely. It weighs every square by its value, and it went to b5. The one draw was Opus rescuing a lost position on purpose: down 4 to 27 in material, it captured the enemy king on the same turn its own king fell, “which beats losing from this hopeless position.”</p>
+  <p>Hydrogen did better, winning two of four. The calculator's weakness is that it guards too much. Guarding a piece often looks good two turns out, so it keeps doing it, even when nothing is attacking. In one game it spent several early turns guarding squares that were never threatened while Hydrogen took a knight, a bishop, a rook and a pawn. But when the guards did land, they hurt: in the calculator's win, two of Hydrogen's queens were destroyed capturing guarded pieces, the same trap Sol used.</p>
+  <p>So these results don't line up in a simple ladder. The calculator and Opus on high effort both scored 38% against Hydrogen, yet the calculator beat Opus almost every time. Each model loses to a different kind of opponent: Opus to one that won't play to its expectations, the calculator to one that reads its habits.</p>
+
   <h2>Cost</h2>
   <p>Hydrogen and Sol cost about the same per game. Sol uses fewer tokens per move but takes twice as long to answer. Opus thinks far less per move and still costs the most, because its tokens are priced higher.</p>
   <div class="tablewrap"><table>
@@ -146,6 +165,7 @@
     <li>The samples are small: four games against each Opus setting and three against Sol. Read the results as a direction, not a precise rating.</li>
     <li>The grader only sees material and king captures, two turns deep. Longer plans can still look like mistakes; Sol's queen move two turns before its game-2 trap grades as a blunder.</li>
     <li>One Opus game was stopped by a 100-turn cap and resumed from the same position until it finished.</li>
+    <li>The calculator games are a handful per opponent. The calculator is also built on the same model of good play the grader uses, so I compare it by game results, not grades.</li>
     <li>Both models had room for 16,000 or more output tokens per move and five to ten minutes per move. Neither made an illegal move.</li>
   </ul>
 
