@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Language models playing simultaneous chess · Samer Rahman</title>
-    <meta name="description" content="What happens when Gemini 4 Hydrogen, Claude Opus 5.5 and GPT-6.2 Sol play SimulChess, a simultaneous-move chess game.">
+    <meta name="description" content="What happens when Gemini 4 Hydrogen, Claude Opus 5.5 and GPT-6.2 Sol play SimulChess, a simultaneous-move chess game, and how a small calculator beats them.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
@@ -97,70 +97,61 @@
     <p class="byline">Samer Rahman · December 2026</p>
   </header>
 
-  <p><a href="https://simulchess.online">SimulChess</a> is a game I made: chess where both players move at the same time. If two pieces land on the same square, both are destroyed, and a capture only works if you correctly guess where the enemy piece will be after it moves. That makes every turn a small guessing game, and it rewards predicting your opponent as much as calculating.</p>
-  <p>I wanted to see how language models handle it, so I had three of them play: Gemini 4 Hydrogen, Claude Opus 5.5 at medium and high effort, and GPT-6.2 Sol at its highest reasoning setting. Every game so far was against Hydrogen, which makes it the common yardstick.</p>
-  <p>The short version: Sol came out on top, then Hydrogen, then Opus, with Opus improving a lot on high effort. The models that did well weren't the ones that calculated more carefully on each turn. They were the ones that planned a turn ahead and predicted what their opponent would actually do. And a surprising number of games that should have been won ended in draws by repetition. Later I added a simple calculator that plays the game without any language model, and it beat Opus.</p>
+  <p><a href="https://simulchess.online">SimulChess</a> is a game I made: chess where both players move at the same time. Two pieces that land on the same square are both destroyed, and a capture only works if the target is still there after it moves. Every turn is a small guessing game.</p>
+  <p>I had Gemini 4 Hydrogen play Claude Opus 5.5 (medium and high effort) and GPT-6.2 Sol (xhigh reasoning). Sol came out on top, then Hydrogen, then Opus. The models that did well weren't the ones that calculated hardest each turn but the ones that planned a turn ahead and predicted what their opponent would actually do. Many games that should have been won ended in draws. And a small calculator with no language model beat Opus, even though it was far from its best settings.</p>
 
   <h2>The results</h2>
-  <p>Over 11 games, Opus on medium effort lost all four to Hydrogen, Opus on high effort went 1–1–2, and Sol went 2–1–0.</p>
+  <p>Over 11 games, Opus on medium effort lost all four to Hydrogen, Opus on high went 1–1–2, and Sol went 2–1–0.</p>
   <figure>
     <div class="legend"><span><i style="background:var(--win)"></i>Hydrogen win</span><span><i style="background:var(--draw)"></i>Draw</span><span><i style="background:var(--loss)"></i>Opponent win</span></div>
     <svg id="c-ladder" role="img" aria-label="Hydrogen wins, draws and losses against three opponents"></svg>
-    <figcaption>Each row is one opponent's games against Hydrogen; each block is one game. The percentage is Hydrogen's score, counting draws as half. Both draws were by threefold repetition, with Hydrogen well ahead on material (see below).</figcaption>
+    <figcaption>Each block is one game against Hydrogen. The percentage is Hydrogen's score, counting draws as half.</figcaption>
   </figure>
-  <p>That puts the order at Sol, then Hydrogen, then Opus on high effort, then Opus on medium. It roughly matches how these models rank at regular chess.</p>
+  <p>That order roughly matches how these models rank at regular chess:</p>
   <figure>
     <svg id="c-maxim" role="img" aria-label="Regular chess Elo ratings with error bars for twelve models from Maxim Saplin's leaderboard"></svg>
-    <figcaption>Regular-chess Elo on Maxim Saplin's LLM chess leaderboard, which anchors ratings to the Komodo Dragon engine. Bars show its 95% range. Bold rows are models I've run in SimulChess; Gemini 3.8 Flash and Claude Haiku 5.5 only played a short smoke test against each other. The text after each name is the reasoning level the rating was measured at.</figcaption>
+    <figcaption>Regular-chess Elo on Maxim Saplin's LLM chess leaderboard, anchored to the Komodo Dragon engine, with 95% ranges. Bold rows played SimulChess here; Gemini 3.8 Flash and Claude Haiku 5.5 only played a short smoke test.</figcaption>
   </figure>
-  <p>Sol at xhigh is the second-strongest regular-chess player on that board. Hydrogen and Opus are close to each other, with overlapping ranges, which fits Opus only becoming competitive once it was given high effort. Regular-chess strength isn't the whole story, though: simultaneous moves reward a different skill, which the rest of this post is about.</p>
+  <p>Hydrogen and Opus overlap, which fits Opus only becoming competitive at high effort. But simultaneous moves reward a different skill from regular chess.</p>
 
   <h2>Grading the moves</h2>
-  <p>Results from a handful of games are noisy, so I also graded every move. There's no chess engine for this variant, so the grader uses the game's own rules.</p>
-  <p>The grade is called <em>regret</em>: how many pawns of material a move gives up, on average, compared with the best move available that turn. Material is counted the usual way (pawn 1, knight or bishop 3, rook 5, queen 9), and losing the king counts as 100.</p>
-  <p>Because both players move at once, there is no single best reply to measure against. So the grader plays out every one of your moves against every one of your opponent's, and models the opponent as a strong player who mixes between their good options, rather than one who always knows what you'll do. Your move's score is the material you can expect against that opponent. Regret is the gap between that and the best move's score.</p>
-  <p>An example: say the best move that turn comes out even, and the move you played loses a knight about one time in three against a sensible opponent. That move's regret is about 1 pawn. A move that leaves your king capturable 5% of the time costs about 5 pawns, because the king counts as 100. Moves under a quarter pawn of regret count as <em>best</em>, under 1 as <em>good</em>, under 2 an <em>inaccuracy</em>, under 5 a <em>mistake</em>, and anything more a <em>blunder</em>.</p>
-  <p>The grader can look one turn ahead or two. Graded one turn ahead, the strong models look almost identical. Graded two turns ahead, which lets the grader see one move setting up the next, they separate, and the order matches the results: Sol, then Hydrogen, then Opus.</p>
+  <p>A handful of games is noisy, so I also graded every move by <em>regret</em>: how much material a move gives up, on average, compared with the best move that turn (pawn 1, knight or bishop 3, rook 5, queen 9, king 100). Since both players move at once, the grader plays every move against every reply and treats the opponent as a strong player who mixes between good options. A move that leaves your king capturable 5% of the time costs about 5 pawns. Under 1 pawn counts as good; over 2 is a mistake.</p>
+  <p>Graded one turn ahead, the strong models look alike. Graded two turns ahead, which lets the grader see one move setting up the next, they separate in the same order as the results.</p>
   <figure>
     <div class="legend"><span><i style="background:transparent;border:2px solid var(--muted);border-radius:50%;width:8px;height:8px"></i>One turn ahead</span><span><i style="background:var(--muted);border-radius:50%"></i>Two turns ahead</span></div>
     <svg id="c-grade" role="img" aria-label="Average regret per move for four models at one-turn and two-turn grading depth"></svg>
-    <figcaption>Average regret per move across all graded games, capped at 10 pawns per move so one lost king doesn't swamp the average. Lower is better.</figcaption>
+    <figcaption>Average regret per move, capped at 10 pawns so one lost king doesn't swamp the average. Lower is better.</figcaption>
   </figure>
-  <p>The head-to-head between Sol and Hydrogen shows it most sharply. One turn ahead, Hydrogen actually grades better: 0.20 pawns of regret and one mistake, against Sol's 0.37. Two turns ahead, Hydrogen becomes 0.65 pawns and eight mistakes, while Sol only goes to 0.53. Hydrogen's moves were safe in the moment and left openings for the next turn. Opus graded about the same at medium and high effort, even though high effort did much better in the games, so some of what helped it isn't captured by material two turns out.</p>
+  <p>Sol against Hydrogen shows it most sharply. One turn ahead, Hydrogen grades better: 0.20 pawns of regret against Sol's 0.37. Two turns ahead, Hydrogen falls to 0.65 with eight mistakes, while Sol only goes to 0.53. Hydrogen's moves were safe in the moment and left openings for the next turn. Opus graded about the same at both effort levels even though high effort did much better, so some of what helped it is invisible to a two-turn material count.</p>
 
   <h2>Planning one turn ahead</h2>
-  <p>The clearest example is the third Sol–Hydrogen game. From turn 7 to turn 15, Hydrogen lost a piece five times and Sol lost nothing.</p>
+  <p>In the third Sol–Hydrogen game, Hydrogen lost a piece five times between turns 7 and 15. Sol lost nothing.</p>
   <figure>
     <div class="legend"><span><i class="line" style="background:var(--hyd)"></i>Hydrogen (White)</span><span><i class="line" style="background:var(--sol)"></i>Sol (Black)</span></div>
     <svg id="c-g3" role="img" aria-label="Material on the board for each side over 22 turns of game 3"></svg>
     <figcaption>Material on the board in game 3. Hover for each turn's grades.</figcaption>
   </figure>
-  <p>Every time, Sol did the same thing: threaten Hydrogen's king, expect it to step away, and take a different piece on that same turn. Its reasoning says so directly.</p>
+  <p>Sol did the same thing every time: threaten the king, expect it to step away, and take a different piece on that same turn.</p>
   <blockquote><p>“If White moves the king to safety, my rook takes the undefended knight.”</p><cite>Sol, turn 7</cite></blockquote>
   <blockquote><p>“White is likely to move its king to dodge the threat on e1. Use that turn to capture the rook on a1.”</p><cite>Sol, turn 15</cite></blockquote>
-  <figure class="replay" data-clip="harvest"><figcaption>Replay: game 3, turns 6–16, with Hydrogen as White. Step through or press play; each player’s stated reasoning is shown for every turn.</figcaption></figure>
-  <p>Hydrogen's reasoning on those turns is about survival: “the King must move,” “moving the King is essential to avoid immediate defeat.” It was right each time, which is why the one-turn grader rates those moves as best. The damage had already been done a turn earlier, when Sol set up the double threat.</p>
+  <figure class="replay" data-clip="harvest"><figcaption>Replay: game 3, turns 6–16, with Hydrogen as White. Each player's stated reasoning is shown for every turn.</figcaption></figure>
+  <p>Hydrogen's reasoning on those turns is about survival (“the King must move”), and it was right each time, so the one-turn grader rates those moves as best. The damage had been done a turn earlier, when Sol set up the double threat.</p>
 
-  <h2>Predicting the opponent, not just listing options</h2>
-  <p>Both of Sol's wins ended with the same trick: leave a queen next to the enemy king as bait, and guard it, so capturing the queen is answered by a strike on the king. What's interesting is that Hydrogen saw it coming. Here it is on the last turn of the second game:</p>
+  <h2>Predicting the opponent</h2>
+  <p>Both of Sol's wins ended with the same trick: a queen left next to the enemy king as bait, guarded so that taking it costs the king. Hydrogen saw it coming:</p>
   <blockquote><p>“Capturing the Queen with e3f4 survives every White attack except the specific defend move Qf1~f4.”</p><cite>Hydrogen, game 2, turn 55</cite></blockquote>
   <figure class="replay" data-clip="trap"><figcaption>Replay: the end of game 2. Sol (White) leaves its queen on f4 guarded by its other queen, and Hydrogen (Black) takes it.</figcaption></figure>
-  <p>Sol played exactly that move. The two models reason differently. Hydrogen tends to list every reply its opponent has and treat them as about equally likely. Sol predicts the specific move its opponent will pick, and sometimes reads habits from earlier turns (“Black's king has moved from f1 to f2 to f3. I'll send the queen to f4 to catch it.”). Over their three games Hydrogen fell into five of these guard traps and sprang three; Sol fell into three and sprang five.</p>
+  <p>Sol played exactly that move. Hydrogen tends to list every reply and treat them as about equally likely; Sol predicts the specific one, sometimes from habits (“Black's king has moved from f1 to f2 to f3. I'll send the queen to f4 to catch it.”). Over their three games Hydrogen fell into five of these guard traps and sprang three; Sol fell into three and sprang five.</p>
 
-  <h2>Why games end in repetition</h2>
-  <p>A game is drawn when the same position appears three times. Both draws in these games ended this way, and in both the side that drew was far behind: down 6 to 21 in material (Sol) and 26 to 40 (Opus on high effort). Repetition also ended several games in earlier test runs between smaller models. Reading the reasoning on the repeating turns, two loops keep coming up.</p>
-  <p><strong>The free swap.</strong> When two pieces move toward each other's squares on the same turn, they pass through and simply swap places, and nothing is captured. That makes “attack the piece next to you” a risk-free try: if it stays, you win it; if it attacks you back, you just trade squares. Both sides keep trying it, and the position flips back and forth. In the Sol game, Hydrogen's rook and Sol's king swapped between d5 and d6 several turns running:</p>
+  <h2>Throwing away won games</h2>
+  <p>Both draws were what I now call <em>unforced draws</em>: a draw by repetition, the 50-move rule, the turn cap, or both kings falling on the same turn, while one side was at least 5 pawns ahead. Hydrogen was 15 pawns up against Sol and 14 up against Opus on high effort when it let those games go. No other language model drew from ahead.</p>
+  <p>The usual culprit is the free swap. When two pieces move onto each other's squares on the same turn, they pass through and swap places without a capture. That makes attacking an adjacent piece risk-free: if it stays, you win it; if it attacks back, you just trade squares. Against Sol, Hydrogen's rook and Sol's king swapped between d5 and d6 turn after turn:</p>
   <blockquote><p>“Captures Black's King if Black chooses a non-King move, while safely swapping squares if Black plays Kxd6.”</p><cite>Hydrogen, turn 19</cite></blockquote>
-  <blockquote><p>“I capture the rook if it stays on d6. If White plays Rxd5, my king and the rook swap squares safely.”</p><cite>Sol, same turn</cite></blockquote>
   <figure class="replay" data-clip="swap"><figcaption>Replay: game 1, turns 15–22. Hydrogen (White) is far ahead, and Sol (Black) steers into the d5/d6 swap loop until the third repetition.</figcaption></figure>
-  <p><strong>Capturing where the piece used to be.</strong> In the Opus game, Opus's knight kept attacking Hydrogen's queen and the queen kept stepping away, so each side captured onto the square the other had just left. Each move made sense on its own (“moving the Queen to b7 safely dodges Nxd7”), and the same two positions alternated until the third repeat.</p>
-  <p>The losing side can use this on purpose, and Sol did. Down 6 to 21, it started counting:</p>
-  <blockquote><p>“If it plays Rxd5 again, we swap safely and keep the threefold repetition draw in reach.”</p><cite>Sol, turn 21</cite></blockquote>
-  <blockquote><p>“If White plays Rxd6, the resulting position occurs for the third time, securing a draw.”</p><cite>Sol, turn 22</cite></blockquote>
-  <p>Hydrogen, the side that was winning, noticed the loop on turn 21 and stepped out of it (“avoids repeating the d5/d6 swap”), then went straight back in on turn 22 and completed the third repetition. The models are told the repetition rule but not how many times a position has already occurred. Sol kept count from the move history; Hydrogen didn't. Showing the count in the prompt would make this a fairer test of whether a model can avoid the draw on purpose.</p>
+  <p>Sol, down 15, used the loop on purpose and counted toward the draw: “If White plays Rxd6, the resulting position occurs for the third time, securing a draw.” Hydrogen noticed the loop on turn 21 and stepped out of it, then walked straight back in. The models are told the repetition rule but not how often a position has occurred. Sol kept count from the move history; Hydrogen didn't.</p>
 
   <h2>A calculator joins in</h2>
-  <p>The move grader already works out good moves for every turn, so I turned it into a player. It has no language model. Each turn it plays out every move against every reply, looks two turns ahead, and counts material. Then it picks a move at random, weighted toward the ones that score best. The randomness matters: when both players move at once, a player that always makes the same “best” move is easy to predict and punish. It takes under a second per move.</p>
+  <p>The move grader already works out good moves every turn, so I turned it into a player with no language model. Each turn it plays out every move against every reply, looks two turns ahead, counts material, and picks a move at random, weighted toward the ones that score best. It takes about a second per move.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Opponent</th><th class="num">Games</th><th class="num">Calculator's record</th><th class="num">Calculator's score</th></tr></thead>
     <tbody>
@@ -172,15 +163,29 @@
     </tbody>
   </table></div>
   <p class="small">Records are wins–draws–losses, all on the 6x6 board.</p>
-  <p>Looking one turn further ahead is clearly worth a lot: the two-turn calculator beat its one-turn version 85% of the time. More surprising, it beat Opus in three of four games and drew the fourth. Opus lost by assuming its opponent would play like a person. Down to bare kings at the end of one game, it reasoned:</p>
+  <p>It beat Opus in three of four games. Opus lost by assuming its opponent would play like a person. Down to a bare king, it reasoned:</p>
   <blockquote><p>“All three escape squares are attacked by the queen on c5, but White only captures if the queen actually moves to the square I choose. It is unlikely to step next to my king, so I head for the more central b5.”</p><cite>Opus 5.5 (high effort), its last move</cite></blockquote>
   <figure class="replay" data-clip="calc"><figcaption>Replay: the last turns of the calculator (White) against Opus on high effort (Black).</figcaption></figure>
-  <p>The calculator has no sense of what looks unlikely. It weighs every square by its value, and it went to b5. The one draw was Opus rescuing a lost position on purpose: down 4 to 27 in material, it captured the enemy king on the same turn its own king fell, “which beats losing from this hopeless position.”</p>
-  <p>Hydrogen did better, winning two of four. The calculator's weakness is that it guards too much. Guarding a piece often looks good two turns out, so it keeps doing it, even when nothing is attacking. In one game it spent several early turns guarding squares that were never threatened while Hydrogen took a knight, a bishop, a rook and a pawn. But when the guards did land, they hurt: in the calculator's win, two of Hydrogen's queens were destroyed capturing guarded pieces, the same trap Sol used.</p>
-  <p>So these results don't line up in a simple ladder. The calculator and Opus on high effort both scored 38% against Hydrogen, yet the calculator beat Opus almost every time. Each model loses to a different kind of opponent: Opus to one that won't play to its expectations, the calculator to one that reads its habits.</p>
+  <p>The calculator has no sense of what looks unlikely, and it went to b5. Hydrogen did better, winning two of four, because the calculator guards too often: in one game it spent early turns guarding squares nothing attacked while Hydrogen took a knight, a bishop, a rook and a pawn. So these results aren't a simple ladder. The calculator and Opus on high effort both scored 38% against Hydrogen, yet the calculator beat Opus almost every time.</p>
+
+  <h2>Tuning the calculator</h2>
+  <p>The one game Opus saved, it saved by trading kings on purpose while 23 pawns down, “which beats losing from this hopeless position.” That exposed a flaw. The calculator scores both kings falling as zero, like a quiet move, so it ignores the lead it already has: far ahead, it treats a king trade as free, and far behind, it goes looking for one. I also hadn't tuned its randomness, which is set by a temperature: low means it nearly always plays its top-scoring move, high means it spreads its choices. So I had versions of it play each other, 1,200 games among five settings, then another 1,200 with draws scored as losing your current lead.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Setting</th><th class="num">Score</th><th class="num">With draw fix</th></tr></thead>
+    <tbody>
+      <tr><td>Temperature 0.25</td><td class="num"><strong>57.5%</strong></td><td class="num"><strong>60.9%</strong></td></tr>
+      <tr><td>Temperature 0.5</td><td class="num">54.3%</td><td class="num">55.1%</td></tr>
+      <tr><td>Always the top move</td><td class="num">52.5%</td><td class="num">56.6%</td></tr>
+      <tr><td>Temperature 1 (the version above)</td><td class="num">48.3%</td><td class="num">47.4%</td></tr>
+      <tr><td>Temperature 2</td><td class="num">37.4%</td><td class="num">30.0%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">About 480 games per setting, two turns deep on the 6x6 board; each score is within about ±3 points.</p>
+  <p>Less randomness helps, but not all the way: temperature 0.25 ranked first in over 90% of resampled rankings, ahead of always playing the top move. The top-move version isn't punished for being predictable, since none of these opponents adapt. It just draws more, because the same move in the same position repeats positions. The calculator that beat Opus was the fourth-best of five.</p>
+  <p>The draw fix mattered more. Without it, 39% of these games were unforced draws, mostly king trades: Hydrogen's failure, for a different reason. Scoring a draw as losing your lead raised decisive games from 43% to 63% and cut unforced draws to 21%. Most remaining draws are king trades and draws under the 50-move rule (50 turns without a capture or pawn move), which the calculator doesn't know about. I haven't played the tuned calculator against the language models yet; that's next.</p>
 
   <h2>Cost</h2>
-  <p>Hydrogen and Sol cost about the same per game. Sol uses fewer tokens per move but takes twice as long to answer. Opus thinks far less per move and still costs the most, because its tokens are priced higher.</p>
+  <p>Hydrogen and Sol cost about the same per game; Sol uses fewer tokens per move but takes twice as long. Opus thinks least and still costs most, because its tokens are priced higher.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Model</th><th class="num">Tokens per move</th><th class="num">Seconds per move</th><th class="num">Cost per game</th></tr></thead>
     <tbody>
@@ -193,17 +198,16 @@
 
   <h2>Caveats</h2>
   <ul class="small">
-    <li>The samples are small: four games against each Opus setting and three against Sol. Read the results as a direction, not a precise rating.</li>
-    <li>The grader only sees material and king captures, two turns deep. Longer plans can still look like mistakes; Sol's queen move two turns before its game-2 trap grades as a blunder.</li>
-    <li>One Opus game was stopped by a 100-turn cap and resumed from the same position until it finished.</li>
-    <li>The calculator games are a handful per opponent. The calculator is also built on the same model of good play the grader uses, so I compare it by game results, not grades.</li>
-    <li>Both models had room for 16,000 or more output tokens per move and five to ten minutes per move. Neither made an illegal move.</li>
+    <li>The language-model samples are small: four games against each Opus setting and three against Sol. Read them as a direction, not a rating.</li>
+    <li>The grader and calculator only see material, two turns deep, so longer plans can look like mistakes: Sol's queen move two turns before its game-2 trap grades as a blunder. The calculator shares the grader's model of good play, so I compare it by results, not grades.</li>
+    <li>One Opus game hit a 100-turn cap and was resumed from the same position until it finished.</li>
+    <li>Models had at least 16,000 output tokens and five to ten minutes per move. None made an illegal move.</li>
   </ul>
 
   <h2>All games</h2>
   <div class="tablewrap"><table id="t-games"><thead><tr><th>White</th><th>Black</th><th>Board</th><th>Result</th><th>Ending</th><th class="num">Turns</th></tr></thead><tbody></tbody></table></div>
   <hr>
-  <p class="small">The harness, move grader and raw results are on <a href="https://github.com/samerrahman/simulchess-agents">GitHub</a>. You can play SimulChess yourself at <a href="https://simulchess.online">simulchess.online</a>.</p>
+  <p class="small">The harness, move grader, calculator tournaments and raw results are on <a href="https://github.com/samerrahman/simulchess-agents">GitHub</a>. You can play SimulChess yourself at <a href="https://simulchess.online">simulchess.online</a>.</p>
 </article>
 <div class="tip" id="tip" hidden></div>
 
