@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="14" fill="#12301f"/>
+    <!-- Front legs, banded -->
+    <path d="M10 34 L4 40 L2 62 L9 62 L11 44 L16 39 Z" fill="#2f1e14"/>
+    <path d="M3.4 50 L10.4 50 L10 54 L3 54 Z" fill="#ba8c5c"/>
+    <path d="M54 34 L60 40 L62 62 L55 62 L53 44 L48 39 Z" fill="#2f1e14"/>
+    <path d="M60.6 50 L53.6 50 L54 54 L61 54 Z" fill="#ba8c5c"/>
+    <!-- Head, faceted like the 3D model -->
+    <path d="M7 30 L11 15 L23 9 L41 9 L53 15 L57 30 L50 43 L14 43 Z" fill="#4b301f"/>
+    <path d="M11 15 L23 9 L41 9 L53 15 L32 18 Z" fill="#7b5236"/>
+    <path d="M7 30 L11 15 L19 22 Z" fill="#2f1e14"/>
+    <path d="M57 30 L53 15 L45 22 Z" fill="#2f1e14"/>
+    <!-- Chelicerae -->
+    <path d="M24 42 L31 42 L30 52 L26 51 Z" fill="#2f1e14"/>
+    <path d="M40 42 L33 42 L34 52 L38 51 Z" fill="#2f1e14"/>
+    <!-- Pedipalps -->
+    <path d="M17 42 L23 42 L22.5 50 L17.5 50 Z" fill="#eedcb6"/>
+    <path d="M47 42 L41 42 L41.5 50 L46.5 50 Z" fill="#eedcb6"/>
+    <!-- Side eyes -->
+    <circle cx="11.5" cy="25" r="3.4" fill="#c47d30"/>
+    <circle cx="11.5" cy="25" r="2.3" fill="#080605"/>
+    <circle cx="52.5" cy="25" r="3.4" fill="#c47d30"/>
+    <circle cx="52.5" cy="25" r="2.3" fill="#080605"/>
+    <!-- Big front eyes -->
+    <circle cx="23" cy="29" r="10" fill="#c47d30"/>
+    <circle cx="23" cy="29" r="7.8" fill="#6e3c16"/>
+    <circle cx="23" cy="29" r="6.4" fill="#080605"/>
+    <circle cx="20.2" cy="26" r="2.3" fill="#fff"/>
+    <circle cx="41" cy="29" r="10" fill="#c47d30"/>
+    <circle cx="41" cy="29" r="7.8" fill="#6e3c16"/>
+    <circle cx="41" cy="29" r="6.4" fill="#080605"/>
+    <circle cx="38.2" cy="26" r="2.3" fill="#fff"/>
+</svg>
