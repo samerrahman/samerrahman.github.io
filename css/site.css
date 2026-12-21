@@ -287,7 +287,7 @@ body {
 }
 .project-item { padding: 16px; display: flex; gap: 18px; text-decoration: none; color: inherit; }
 .project-item > a { flex-shrink: 0; }
-.project-img { display: block; width: 140px; height: 90px; background: #1a3323; object-fit: cover; flex-shrink: 0; border-radius: 10px; }
+.project-img { display: block; width: 140px; height: 110px; background: #1a3323; object-fit: cover; flex-shrink: 0; border-radius: 10px; }
 .project-img.contain { object-fit: contain; background: #eef2e4; box-sizing: border-box; padding: 4px; }
 h3 { margin: 0; font-size: 1.08rem; color: var(--text); }
 .project-desc { font-size: 0.86rem; color: var(--muted); margin: 4px 0 0; }
@@ -302,12 +302,12 @@ h3 { margin: 0; font-size: 1.08rem; color: var(--text); }
 /* The sidebar is narrow, so cards stack their image on top */
 .has-3d .project-item { flex-direction: column; gap: 12px; }
 .has-3d .project-item > a { display: block; }
-.has-3d .project-img { width: 100%; height: 120px; }
+.has-3d .project-img { width: 100%; height: 180px; }
 
 /* On wide screens the sidebar has room to put the image beside the text */
 @media (min-width: 1100px) {
     .has-3d .project-item { flex-direction: row; gap: 18px; }
-    .has-3d .project-img { width: 220px; height: 140px; }
+    .has-3d .project-img { width: 220px; height: 170px; }
 }
 
 .about-contact { font-family: "Fraunces", Georgia, serif; font-size: 1.15rem; color: var(--accent); margin: 1.6rem 0 0.7rem; }
