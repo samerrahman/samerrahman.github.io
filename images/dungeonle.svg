@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 14" shape-rendering="crispEdges" role="img" aria-label="Pixel-art dungeon">
+  <rect width="22" height="14" fill="#0f2117"/>
+  <!-- floor -->
+  <g fill="#24412d">
+    <rect x="1" y="1" width="6" height="5"/>
+    <rect x="7" y="3" width="4" height="1"/>
+    <rect x="11" y="1" width="6" height="6"/>
+    <rect x="13" y="7" width="1" height="2"/>
+    <rect x="9" y="9" width="11" height="4"/>
+    <rect x="3" y="6" width="1" height="4"/>
+    <rect x="1" y="10" width="6" height="3"/>
+    <rect x="7" y="11" width="2" height="1"/>
+  </g>
+  <!-- floor speckles -->
+  <g fill="#2e5238">
+    <rect x="2" y="2" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/>
+    <rect x="12" y="5" width="1" height="1"/><rect x="15" y="2" width="1" height="1"/>
+    <rect x="10" y="12" width="1" height="1"/><rect x="17" y="10" width="1" height="1"/>
+    <rect x="2" y="11" width="1" height="1"/>
+  </g>
+  <!-- stairs down -->
+  <g><rect x="18" y="11" width="2" height="2" fill="#0b170f"/><rect x="18" y="11" width="2" height="1" fill="#3b5e44"/></g>
+  <!-- chest -->
+  <rect x="15" y="4" width="2" height="2" fill="#b8892f"/><rect x="15" y="4" width="2" height="1" fill="#d9a84a"/><rect x="16" y="5" width="1" height="1" fill="#ece8d6"/>
+  <!-- torch -->
+  <rect x="11" y="1" width="1" height="1" fill="#e8a33a"/>
+  <!-- slime -->
+  <rect x="12" y="10" width="2" height="1" fill="#7fbf4d"/><rect x="12" y="9" width="2" height="1" fill="#a6d66a"/>
+  <!-- hero -->
+  <rect x="3" y="3" width="1" height="1" fill="#ece8d6"/><rect x="3" y="4" width="1" height="1" fill="#b8e05c"/><rect x="4" y="4" width="1" height="1" fill="#cdd3bf"/>
+</svg>
