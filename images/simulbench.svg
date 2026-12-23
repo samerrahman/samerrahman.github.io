@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180" role="img" aria-label="A 6x6 chessboard next to a bar chart of benchmark scores">
+  <rect width="280" height="180" fill="#11291b"/>
+  <!-- 6x6 board -->
+  <g transform="translate(18 24)">
+    <rect width="132" height="132" fill="#1d3524" rx="6"/>
+    <g fill="#2c4a33">
+      <rect x="0" y="0" width="22" height="22"/><rect x="44" y="0" width="22" height="22"/><rect x="88" y="0" width="22" height="22"/>
+      <rect x="22" y="22" width="22" height="22"/><rect x="66" y="22" width="22" height="22"/><rect x="110" y="22" width="22" height="22"/>
+      <rect x="0" y="44" width="22" height="22"/><rect x="44" y="44" width="22" height="22"/><rect x="88" y="44" width="22" height="22"/>
+      <rect x="22" y="66" width="22" height="22"/><rect x="66" y="66" width="22" height="22"/><rect x="110" y="66" width="22" height="22"/>
+      <rect x="0" y="88" width="22" height="22"/><rect x="44" y="88" width="22" height="22"/><rect x="88" y="88" width="22" height="22"/>
+      <rect x="22" y="110" width="22" height="22"/><rect x="66" y="110" width="22" height="22"/><rect x="110" y="110" width="22" height="22"/>
+    </g>
+    <!-- two pieces converging on one square: a collision -->
+    <circle cx="77" cy="55" r="15" fill="none" stroke="#e66767" stroke-width="2.5" opacity="0.85"/>
+    <path d="M33 99 L66 66" stroke="#ece8d6" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 5"/>
+    <path d="M121 11 L88 44" stroke="#b8e05c" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 5"/>
+    <circle cx="33" cy="99" r="7" fill="#ece8d6"/>
+    <circle cx="121" cy="11" r="7" fill="#b8e05c"/>
+  </g>
+  <!-- bar chart -->
+  <g transform="translate(170 30)">
+    <line x1="0" y1="0" x2="0" y2="120" stroke="rgba(236,232,214,0.28)" stroke-width="1.5"/>
+    <rect x="0" y="6"  width="88" height="14" rx="3" fill="#b8e05c"/>
+    <rect x="0" y="30" width="76" height="14" rx="3" fill="#9fc653"/>
+    <rect x="0" y="54" width="72" height="14" rx="3" fill="#86ab4a"/>
+    <rect x="0" y="78" width="58" height="14" rx="3" fill="#6d8f41"/>
+    <rect x="0" y="102" width="36" height="14" rx="3" fill="#547338"/>
+  </g>
+</svg>
